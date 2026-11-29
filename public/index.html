@@ -9,39 +9,125 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body {
-      background-color: #0f172a;
+      background-color: #060911;
       color: #f8fafc;
       margin: 0;
-      padding: 20px;
+      padding: 16px 14px 110px;
       display: flex;
       justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
-    .container {
+
+    /* =========================================================
+       LATAR BELAKANG LIVE WALLPAPER (SAMA LEBAR DENGAN KOTAK)
+       ========================================================= */
+    .bg-ambient-fill {
+      position: fixed;
+      inset: -20px;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center center;
+      filter: blur(28px) brightness(0.32) saturate(1.2);
+      z-index: -5;
+      pointer-events: none;
+    }
+
+    .bg-vertical-stage {
+      position: fixed;
+      inset: 0;
+      padding: 0 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: -4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-hd-media {
+      height: 100vh;
       width: 100%;
-      max-width: 480px;
-      background: #1e293b;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      max-width: 500px;
+      object-fit: cover;
+      object-position: center center;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: high-quality;
+      filter: url(#hdSharpenFilter) contrast(1.07) saturate(1.1) brightness(1.02);
+      transform: translateZ(0);
+      will-change: filter;
+    }
+
+    .bg-sunbeams {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 72% 18%, rgba(253, 224, 71, 0.16) 0%, rgba(251, 146, 60, 0.06) 35%, transparent 65%),
+        radial-gradient(circle at 28% 82%, rgba(56, 189, 248, 0.12) 0%, transparent 55%);
+      z-index: -3;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      animation: alunanCahaya 9s ease-in-out infinite alternate;
+    }
+
+    .bg-tint-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(6, 9, 17, 0.18), rgba(6, 9, 17, 0.38));
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    #liveWallpaperCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    @keyframes alunanCahaya {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* =========================================================
+       SUSUNAN PAPAN PEMUKA MENEGAK (VERTICAL SINGLE COLUMN)
+       ========================================================= */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 18px 18px 22px;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
     #languageOverlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
+      z-index: 10000;
       padding: 20px;
     }
     .lang-modal {
       width: 100%;
       max-width: 400px;
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.94);
       border: 1px solid #38bdf8;
       border-radius: 16px;
-      padding: 28px 22px;
+      padding: 26px 20px;
       text-align: center;
       box-shadow: 0 15px 35px rgba(0,0,0,0.6);
     }
@@ -49,12 +135,12 @@
       color: #38bdf8;
       margin-top: 0;
       margin-bottom: 8px;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
     }
     .lang-modal p {
       color: #cbd5e1;
-      font-size: 0.92rem;
-      margin-bottom: 20px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
       line-height: 1.45;
     }
     .lang-grid {
@@ -65,28 +151,53 @@
     .btn-lang-bm { background: #38bdf8; color: #082f49; }
     .btn-lang-bi { background: #22c55e; color: #052e16; }
 
+    /* Bar Atas Menegak */
+    .top-bar-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
     .top-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 8px;
     }
     h1 {
       color: #38bdf8;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       margin: 0;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.65);
     }
     .top-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
+      flex-shrink: 0;
+    }
+    .btn-bgm {
+      width: auto;
+      margin: 0;
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      background: rgba(51, 65, 85, 0.85);
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      border-radius: 8px;
+    }
+    .btn-bgm.aktif {
+      background: rgba(56, 189, 248, 0.22);
+      color: #38bdf8;
+      border-color: #38bdf8;
     }
     .btn-top-ai {
       width: auto;
       margin: 0;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 6px 9px;
+      font-size: 0.74rem;
       background: #10b981;
       color: #052e16;
       border-radius: 8px;
@@ -94,9 +205,9 @@
     .btn-switch-lang {
       width: auto;
       margin: 0;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      background: #334155;
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      background: rgba(51, 65, 85, 0.85);
       color: #e2e8f0;
       border: 1px solid #475569;
       border-radius: 8px;
@@ -106,95 +217,343 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 12px;
     }
     .esp-badge {
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: bold;
       padding: 6px 8px;
       border-radius: 20px;
-      background: #0f172a;
-      border: 1px solid #475569;
-      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
     }
     .esp-online {
       border-color: #22c55e;
       color: #4ade80;
     }
     .esp-locked {
-      border-color: #f59e0b;
-      color: #fbbf24;
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.45);
+      color: #fca5a5;
     }
     .btn-test-sound {
-      background: #334155;
+      width: 100%;
+      background: rgba(51, 65, 85, 0.85);
       color: #fbbf24;
       border: 1px solid #fbbf24;
-      padding: 8px;
-      font-size: 0.85rem;
-      margin-bottom: 15px;
-      margin-top: 0;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      margin: 0;
     }
+
+    /* Bar Pemasa */
     .timer-box {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .timer-card {
-      background: #0f172a;
-      padding: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 10px 12px;
       border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 0.82rem;
       text-align: center;
-      border: 1px solid #334155;
-      font-size: 0.9rem;
     }
     .timer-card span {
       display: block;
-      font-size: 1.5rem;
+      margin-top: 3px;
+      font-size: 1.3rem;
       font-weight: bold;
       color: #fbbf24;
-      margin-top: 4px;
       font-variant-numeric: tabular-nums;
     }
 
-    .ai-chat-section {
-      background: #0f172a;
-      border: 1px solid #10b981;
+    /* Borang Data Menegak */
+    .form-vertical-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 4 Kad Metrik Kalori (2x2 Menegak) */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.78);
+      padding: 11px 12px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .stat-title { font-size: 0.76rem; color: #cbd5e1; }
+    .stat-val { font-size: 1.25rem; font-weight: bold; margin-top: 3px; }
+
+    /* Ruang Kerja Menegak 1 Lajur */
+    .workspace-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 18px;
     }
+
+    .water-section {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .reset-wrapper {
+      margin-top: 14px;
+    }
+
+    .btn-reset {
+      background: #ef4444;
+      color: white;
+      width: 100%;
+      margin: 0;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+    }
+
+    /* =========================================================
+       WATAK KIRI TENGAH (KATA KESIHATAN & PENGINGAT TIMER)
+       ========================================================= */
+    .health-coach-wrapper {
+      position: fixed;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+    }
+    .btn-health-coach {
+      position: relative;
+      width: 135px;
+      height: 145px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: robotTerapung 3.2s ease-in-out infinite;
+    }
+    .btn-health-coach:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 10px 20px rgba(56, 189, 248, 0.85));
+    }
+    .btn-health-coach.bercakap {
+      animation: watakBercakap 0.45s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.95));
+    }
+    @keyframes watakBercakap {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.07) rotate(2deg); }
+    }
+    .coach-speech-bubble {
+      position: absolute;
+      left: 142px;
+      width: 260px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #60a5fa;
+      border-radius: 14px;
+      padding: 11px 26px 11px 13px;
+      color: #f8fafc;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8);
+      display: none;
+      z-index: 9999;
+      animation: popupNaik 0.2s ease-out;
+    }
+    .coach-speech-bubble.aktif {
+      display: block;
+    }
+    .coach-speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-right: 8px solid #60a5fa;
+    }
+    .coach-speech-bubble.amaran-timer {
+      border-color: #f59e0b;
+      background: rgba(30, 27, 18, 0.96);
+    }
+    .coach-speech-bubble.amaran-timer::before {
+      border-right-color: #f59e0b;
+    }
+    .btn-close-bubble {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      line-height: 20px;
+    }
+    .btn-close-bubble:hover {
+      color: #ffffff;
+      background: rgba(239, 68, 68, 0.7);
+    }
+
+    /* =========================================================
+       WATAK AI KANAN BAWAH & POP-UP SOAL JAWAB AI
+       ========================================================= */
+    .ai-fab-robot {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      width: 90px;
+      height: 90px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+      cursor: pointer;
+      z-index: 9998;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: robotTerapung 3s ease-in-out infinite;
+    }
+    .ai-fab-robot:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 10px 20px rgba(56, 189, 248, 0.85));
+    }
+    .ai-fab-tag {
+      position: absolute;
+      top: 0px;
+      left: -4px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 10px 10px 2px 10px;
+      border: 2px solid #0f172a;
+      line-height: 1;
+      z-index: 2;
+    }
+    @keyframes robotTerapung {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .ai-chat-section {
+      position: fixed;
+      bottom: 112px;
+      right: 16px;
+      width: 375px;
+      max-width: calc(100vw - 32px);
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #10b981;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+      z-index: 9997;
+      display: none;
+      animation: popupNaik 0.2s ease-out;
+    }
+    .ai-chat-section.aktif {
+      display: block;
+    }
+    @keyframes popupNaik {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .ai-chat-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 6px;
     }
     .ai-chat-title {
       font-weight: bold;
       color: #34d399;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+    }
+    .ai-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .ai-badge-live {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
       border: 1px solid #10b981;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: bold;
     }
+    .btn-ai-close {
+      width: 26px;
+      height: 26px;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 0.85rem;
+      line-height: 26px;
+      text-align: center;
+    }
+    .btn-ai-close:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
     .ai-chat-box {
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 10px;
-      min-height: 75px;
-      max-height: 200px;
+      min-height: 90px;
+      max-height: 210px;
       overflow-y: auto;
       margin-bottom: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       line-height: 1.45;
     }
     .msg-user {
@@ -223,23 +582,23 @@
     .ai-input-row input {
       margin: 0;
       padding: 9px 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .btn-ai-send {
       width: auto;
       margin: 0;
-      padding: 9px 14px;
+      padding: 9px 13px;
       background: #10b981;
       color: #052e16;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .btn-ai-mic {
       width: auto;
       margin: 0;
-      padding: 9px 11px;
+      padding: 9px 10px;
       background: #f59e0b;
       color: #0f172a;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .btn-ai-mic.listening {
       background: #ef4444;
@@ -256,64 +615,45 @@
       width: auto;
       margin: 0;
       padding: 4px 8px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       background: #1e293b;
       color: #6ee7b7;
       border: 1px solid #334155;
       border-radius: 999px;
+      text-align: left;
     }
 
-    .form-group { margin-bottom: 14px; }
-    label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: #cbd5e1; }
+    .form-group { margin-bottom: 0; }
+    label { display: block; margin-bottom: 5px; font-size: 0.86rem; color: #e2e8f0; }
     input, select {
       width: 100%;
       padding: 10px;
       border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.88);
       color: white;
-      font-size: 1rem;
+      font-size: 0.94rem;
+    }
+    #borangData input, #borangData select {
+      background: rgba(15, 23, 42, 0.85);
     }
     button, .btn-camera {
       display: block;
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       border: none;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: bold;
       cursor: pointer;
       margin-top: 8px;
       text-align: center;
     }
-    .btn-primary { background: #22c55e; color: #052e16; }
+    .btn-primary { background: #22c55e; color: #052e16; margin-top: 6px; }
     .btn-add { background: #38bdf8; color: #082f49; }
-    .btn-camera { background: #a855f7; color: #ffffff; margin-top: 12px; }
-    .btn-reset { background: #ef4444; color: white; margin-top: 18px; }
+    .btn-camera { background: #a855f7; color: #ffffff; margin-top: 8px; }
 
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 15px;
-    }
-    .stat-box {
-      background: #0f172a;
-      padding: 14px;
-      border-radius: 10px;
-      text-align: center;
-    }
-    .stat-title { font-size: 0.8rem; color: #94a3b8; }
-    .stat-val { font-size: 1.3rem; font-weight: bold; margin-top: 5px; }
-
-    .water-section {
-      background: #0f172a;
-      border: 1px solid #0284c7;
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 18px;
-    }
     .water-header {
       display: flex;
       justify-content: space-between;
@@ -323,20 +663,20 @@
     .water-title {
       font-weight: bold;
       color: #38bdf8;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     .water-val {
       font-weight: bold;
       color: #e0f2fe;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
     .progress-track {
       width: 100%;
-      height: 14px;
-      background: #1e293b;
+      height: 12px;
+      background: rgba(30, 41, 59, 0.9);
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .progress-fill {
       height: 100%;
@@ -346,15 +686,15 @@
     }
     .water-congrats {
       display: none;
-      background: rgba(34, 197, 94, 0.18);
+      background: rgba(34, 197, 94, 0.22);
       border: 2px solid #22c55e;
       color: #86efac;
-      padding: 12px;
+      padding: 10px;
       border-radius: 10px;
       text-align: center;
       font-weight: bold;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
     }
     .water-btn-row {
       display: grid;
@@ -375,7 +715,7 @@
       margin-top: 8px;
     }
     .btn-quick-water {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.88);
       color: #7dd3fc;
       border: 1px solid #334155;
       padding: 7px 4px;
@@ -383,8 +723,8 @@
       margin-top: 0;
     }
     .voice-status {
-      font-size: 0.82rem;
-      color: #94a3b8;
+      font-size: 0.8rem;
+      color: #cbd5e1;
       margin-top: 8px;
       text-align: center;
       min-height: 18px;
@@ -394,11 +734,11 @@
     .alert-banner {
       background: #f59e0b;
       color: #000;
-      padding: 12px;
+      padding: 10px;
       border-radius: 8px;
       text-align: center;
       font-weight: bold;
-      margin-bottom: 15px;
+      margin-bottom: 12px;
       display: none;
       animation: kelip 0.5s infinite alternate;
     }
@@ -407,26 +747,75 @@
       to { background: #ef4444; color: #fff; }
     }
     .ai-status {
-      background: #0f172a;
+      background: rgba(30, 41, 59, 0.88);
       border: 1px dashed #a855f7;
-      padding: 10px;
+      padding: 9px;
       border-radius: 8px;
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       text-align: center;
       color: #e9d5ff;
       display: none;
     }
     #previewImg {
       max-width: 100%;
-      max-height: 180px;
+      max-height: 140px;
       border-radius: 8px;
       margin: 10px auto 0;
       display: none;
     }
+
+    /* Responsif untuk skrin kecil */
+    @media (max-width: 760px) {
+      .health-coach-wrapper {
+        left: 12px;
+        top: auto;
+        bottom: 14px;
+        transform: none;
+      }
+      .btn-health-coach {
+        width: 105px;
+        height: 112px;
+      }
+      .coach-speech-bubble {
+        left: 0;
+        bottom: 118px;
+        width: 245px;
+      }
+      .coach-speech-bubble::before {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
+
+<!-- Penapis SVG HD Sharpen (Menajamkan Gambar & Video Supaya Tidak Kabur) -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+  <defs>
+    <filter id="hdSharpenFilter">
+      <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix="
+         0    -0.25   0
+        -0.25  2.0   -0.25
+         0    -0.25   0"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Lapisan Latar Belakang Live Wallpaper (Sama Lebar Dengan Kotak) -->
+<div class="bg-ambient-fill"></div>
+<div class="bg-vertical-stage">
+  <img id="bgImageMain" class="bg-hd-media" src="bg.jpg" alt="Background HD">
+  <video id="bgVideoLayer" class="bg-hd-media" style="display:none;" autoplay loop muted playsinline>
+    <source id="bgVideoSource" src="bg.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="bg-sunbeams"></div>
+<div class="bg-tint-overlay"></div>
+<canvas id="liveWallpaperCanvas"></canvas>
+
+<!-- Audio Muzik Latar (Letakkan fail bgm.mp3 dalam folder public/audio/) -->
+<audio id="bgMusic" src="audio/bgm.mp3" loop preload="auto"></audio>
 
 <div id="languageOverlay">
   <div class="lang-modal">
@@ -440,23 +829,28 @@
 </div>
 
 <div class="container">
-  <div class="top-header">
-    <h1 id="appTitle">AI DAILY HEALTH ASSISTANT</h1>
-    <div class="top-actions">
-      <button class="btn-top-ai" onclick="fokusKotakAI()">🤖 AI</button>
-      <button class="btn-switch-lang" onclick="tukarBahasa()">🌐 BM / BI</button>
+  <!-- Bar Atas Menegak -->
+  <div class="top-bar-vertical">
+    <div class="top-header">
+      <h1 id="appTitle">AI DAILY HEALTH ASSISTANT</h1>
+      <div class="top-actions">
+        <button id="btnToggleBgm" class="btn-bgm" onclick="toggleBgm()" title="Muzik Latar">🔇 MUSIC</button>
+        <button class="btn-top-ai" onclick="fokusKotakAI()">🤖 AI</button>
+        <button class="btn-switch-lang" onclick="tukarBahasa()">🌐 BM / BI</button>
+      </div>
     </div>
-  </div>
 
-  <div class="status-bar">
-    <div id="espStatus" class="esp-badge">⚪ ESP32: Menyemak...</div>
-    <div id="blynkStatus" class="esp-badge">⚪ Blynk: Menyemak...</div>
-  </div>
+    <div class="status-bar">
+      <div id="espStatus" class="esp-badge esp-locked" onclick="maklumSekatanLuarWifi()">🔒 ESP32 / Wi-Fi: Disekat</div>
+      <div id="blynkStatus" class="esp-badge esp-locked" onclick="maklumSekatanLuarWifi()">🔒 Blynk: Disekat</div>
+    </div>
 
-  <button id="btnTestSound" class="btn-test-sound" onclick="bunyiPenggeraKuat()">🔊 UJI BUNYI PENGGERA (AKTIFKAN AUDIO)</button>
+    <button id="btnTestSound" class="btn-test-sound" onclick="bunyiPenggeraKuat()">🔊 UJI BUNYI PENGGERA</button>
+  </div>
 
   <div id="alertBanner" class="alert-banner"></div>
 
+  <!-- Bar Pemasa -->
   <div class="timer-box">
     <div class="timer-card">
       <div id="lblTimerMinum">Minum Air (60m)</div>
@@ -468,26 +862,8 @@
     </div>
   </div>
 
-  <div class="ai-chat-section" id="aiAssistantCard">
-    <div class="ai-chat-header">
-      <span class="ai-chat-title" id="titleAiChat">🤖 TANYA AI KESIHATAN</span>
-      <span class="ai-badge-live" id="badgeAiInstant">⚡ Jawapan Serta-Merta</span>
-    </div>
-
-    <div class="ai-chat-box" id="aiChatBox">
-      <div class="msg-ai" id="aiWelcomeMsg">Hai! Tanya apa sahaja tentang kalori makanan, status baki kalori/air anda, BMI, atau tips kesihatan.</div>
-    </div>
-
-    <div class="ai-input-row">
-      <input type="text" id="inputSoalanAI" placeholder="Tanya soalan kesihatan anda..." onkeydown="if(event.key==='Enter') hantarSoalanAI()">
-      <button class="btn-ai-mic" id="btnMicAI" onclick="mulaSuaraSoalanAI()" title="Tanya guna suara">🎤</button>
-      <button class="btn-ai-send" id="btnHantarAI" onclick="hantarSoalanAI()">Tanya</button>
-    </div>
-
-    <div class="ai-chips" id="aiChipsContainer"></div>
-  </div>
-
-  <div id="borangData">
+  <!-- Borang Input Awal (Susunan Menegak) -->
+  <div id="borangData" class="form-vertical-stack">
     <div class="form-group">
       <label id="lblUmur">1. Umur (tahun)</label>
       <input type="number" id="umur" placeholder="Contoh: 16" min="1" max="120">
@@ -520,7 +896,9 @@
     <button id="btnKira" class="btn-primary" onclick="kiraKalori()">SAHKAN & KIRA</button>
   </div>
 
+  <!-- Paparan Keputusan Utama (Susunan Menegak) -->
   <div id="paparanKeputusan" class="hidden">
+    <!-- 4 Kad Metrik (2x2) -->
     <div class="result-grid">
       <div class="stat-box">
         <div class="stat-title" id="titleBmr">BMR</div>
@@ -540,50 +918,323 @@
       </div>
     </div>
 
-    <div class="form-group" style="margin-top: 20px;">
-      <label id="lblTambahKalori">Tambah Kalori Makanan</label>
-      <input type="number" id="inputKalori" placeholder="Masukkan nilai kcal secara manual...">
-      <button id="btnTambahKalori" class="btn-add" onclick="tambahKalori()">+ TAMBAH KALORI MANUAL</button>
+    <!-- Bahagian Menegak 1 Lajur -->
+    <div class="workspace-vertical">
+      <!-- Tambah Kalori Makanan -->
+      <div class="panel-card">
+        <label id="lblTambahKalori" style="font-weight:bold; color:#38bdf8; font-size:0.92rem; margin-bottom:10px;">🍱 Tambah Kalori Makanan</label>
+        <input type="number" id="inputKalori" placeholder="Masukkan nilai kcal secara manual...">
+        <button id="btnTambahKalori" class="btn-add" onclick="tambahKalori()">+ TAMBAH KALORI MANUAL</button>
+        <label for="gambarMakanan" id="lblKamera" class="btn-camera">📸 TANGKAP / PILIH GAMBAR MAKANAN</label>
+        <input type="file" id="gambarMakanan" accept="image/*" capture="environment" class="hidden" onchange="prosesGambarMakanan(event)">
+        <img id="previewImg" alt="Pratonton Makanan">
+        <div id="aiStatus" class="ai-status"></div>
+      </div>
 
-      <label for="gambarMakanan" id="lblKamera" class="btn-camera">📸 TANGKAP / PILIH GAMBAR MAKANAN</label>
-      <input type="file" id="gambarMakanan" accept="image/*" capture="environment" class="hidden" onchange="prosesGambarMakanan(event)">
-      <img id="previewImg" alt="Pratonton Makanan">
-      <div id="aiStatus" class="ai-status"></div>
+      <!-- Minum Air -->
+      <div class="water-section">
+        <div class="water-header">
+          <span class="water-title" id="titleAir">💧 MINUM AIR (MAKS 2500 ML)</span>
+          <span class="water-val"><span id="valAir">0</span> / 2500 ml</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="waterBar"></div>
+        </div>
+
+        <div id="waterCongrats" class="water-congrats">TAHNIAH! ANDA TELAH CAPAI SASARAN MINUM AIR</div>
+
+        <input type="number" id="inputAirManual" min="1" max="2500" placeholder="Taip jumlah air diminum (ml)...">
+
+        <div class="water-btn-row">
+          <button id="btnTambahAir" class="btn-water" onclick="tambahAirManual()">+ TAMBAH MANUAL</button>
+          <button id="btnSuaraAir" class="btn-voice" onclick="mulaInputSuara()">🎤 GUNA SUARA</button>
+        </div>
+
+        <div class="quick-water-row">
+          <button class="btn-quick-water" onclick="tambahAir(250)">+250 ml</button>
+          <button class="btn-quick-water" onclick="tambahAir(500)">+500 ml</button>
+          <button class="btn-quick-water" onclick="tambahAir(1000)">+1000 ml</button>
+        </div>
+
+        <div id="voiceStatus" class="voice-status"></div>
+      </div>
     </div>
 
-    <div class="water-section">
-      <div class="water-header">
-        <span class="water-title" id="titleAir">💧 MINUM AIR (MAKS 2500 ML)</span>
-        <span class="water-val"><span id="valAir">0</span> / 2500 ml</span>
-      </div>
-
-      <div class="progress-track">
-        <div class="progress-fill" id="waterBar"></div>
-      </div>
-
-      <div id="waterCongrats" class="water-congrats">TAHNIAH! ANDA TELAH CAPAI SASARAN MINUM AIR</div>
-
-      <input type="number" id="inputAirManual" min="1" max="2500" placeholder="Taip jumlah air diminum (ml)...">
-
-      <div class="water-btn-row">
-        <button id="btnTambahAir" class="btn-water" onclick="tambahAirManual()">+ TAMBAH MANUAL</button>
-        <button id="btnSuaraAir" class="btn-voice" onclick="mulaInputSuara()">🎤 GUNA SUARA</button>
-      </div>
-
-      <div class="quick-water-row">
-        <button class="btn-quick-water" onclick="tambahAir(250)">+250 ml</button>
-        <button class="btn-quick-water" onclick="tambahAir(500)">+500 ml</button>
-        <button class="btn-quick-water" onclick="tambahAir(1000)">+1000 ml</button>
-      </div>
-
-      <div id="voiceStatus" class="voice-status"></div>
+    <!-- Butang Reset -->
+    <div class="reset-wrapper">
+      <button id="btnReset" class="btn-reset" onclick="resetSistem()"># RESET SISTEM</button>
     </div>
-
-    <button id="btnReset" class="btn-reset" onclick="resetSistem()"># RESET SISTEM</button>
   </div>
 </div>
 
+<!-- =========================================================
+     WATAK KIRI TENGAH (KATA KESIHATAN & PENGINGAT TIMER)
+     ========================================================= -->
+<div class="health-coach-wrapper">
+  <button type="button" id="btnHealthCoach" class="btn-health-coach" onclick="sebutKataKesihatan()" title="Tekan untuk dengar kata-kata kesihatan">
+    <img id="imgHealthCoach" src="character2.png" alt="Pembantu Kesihatan" style="width: 100%; height: 100%; object-fit: contain;"
+         onerror="this.src='character.png';">
+  </button>
+
+  <div id="coachSpeechBubble" class="coach-speech-bubble">
+    <button type="button" class="btn-close-bubble" onclick="tutupDialogCoach()">✕</button>
+    <div id="coachSpeechText"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     TETINGKAP POP-UP SOAL JAWAB AI (MUNCUL BILA TEKAN WATAK KANAN)
+     ========================================================= -->
+<div class="ai-chat-section" id="aiAssistantCard">
+  <div class="ai-chat-header">
+    <span class="ai-chat-title" id="titleAiChat">🤖 TANYA AI KESIHATAN</span>
+    <div class="ai-header-right">
+      <span class="ai-badge-live" id="badgeAiInstant">⚡ AI Pintar Aktif</span>
+      <button type="button" class="btn-ai-close" onclick="toggleAiChat(false)" title="Tutup">✕</button>
+    </div>
+  </div>
+
+  <div class="ai-chat-box" id="aiChatBox">
+    <div class="msg-ai" id="aiWelcomeMsg">Hai! Tanya apa sahaja tentang kalori makanan, status baki kalori/air anda, BMI, atau tips kesihatan.</div>
+  </div>
+
+  <div class="ai-input-row">
+    <input type="text" id="inputSoalanAI" placeholder="Tanya soalan kesihatan anda..." onkeydown="if(event.key==='Enter') hantarSoalanAI()">
+    <button class="btn-ai-mic" id="btnMicAI" onclick="mulaSuaraSoalanAI()" title="Tanya guna suara">🎤</button>
+    <button class="btn-ai-send" id="btnHantarAI" onclick="hantarSoalanAI()">Tanya</button>
+  </div>
+
+  <div class="ai-chips" id="aiChipsContainer"></div>
+</div>
+
+<!-- WATAK AI TERAPUNG DI PENJURU KANAN BAWAH -->
+<button type="button" id="aiRobotFloatingBtn" class="ai-fab-robot" onclick="toggleAiChat()" title="Tanya AI Kesihatan">
+  <span class="ai-fab-tag">AI 💬</span>
+  <img src="character.png" alt="AI Character" style="width: 100%; height: 100%; object-fit: contain;">
+</button>
+
 <script>
+  /* =========================================================
+     AUTO-SEMAK VIDEO (bg.mp4) ATAU GAMBAR HD (bg.jpg)
+     ========================================================= */
+  (function semakMediaLatarBelakang() {
+    const videoEl = document.getElementById('bgVideoLayer');
+    const sourceEl = document.getElementById('bgVideoSource');
+    const imgEl = document.getElementById('bgImageMain');
+    if (!videoEl || !imgEl) return;
+
+    const tunjukGambar = () => {
+      videoEl.style.display = 'none';
+      imgEl.style.display = 'block';
+    };
+
+    videoEl.addEventListener('loadeddata', () => {
+      imgEl.style.display = 'none';
+      videoEl.style.display = 'block';
+    });
+
+    videoEl.addEventListener('error', tunjukGambar);
+    if (sourceEl) sourceEl.addEventListener('error', tunjukGambar);
+  })();
+
+  /* =========================================================
+     KESAN LIVE WALLPAPER: BOKEH BERCAHAYA & ZARAH KILAUAN HALUS
+     ========================================================= */
+  (function mulaLiveWallpaper() {
+    const canvas = document.getElementById('liveWallpaperCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let lebar = (canvas.width = window.innerWidth);
+    let tinggi = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      lebar = canvas.width = window.innerWidth;
+      tinggi = canvas.height = window.innerHeight;
+    });
+
+    const paletBokeh = [
+      [253, 224, 71],  // Emas hangat
+      [251, 146, 60],  // Oren senja lembut
+      [96, 165, 250],  // Biru langit lembut
+      [244, 114, 182]  // Merah jambu pastel
+    ];
+
+    const senaraiBokeh = Array.from({ length: 14 }, () => {
+      const warna = paletBokeh[Math.floor(Math.random() * paletBokeh.length)];
+      return {
+        x: Math.random() * lebar,
+        y: Math.random() * tinggi,
+        jejari: 16 + Math.random() * 32,
+        lajuX: (Math.random() - 0.5) * 0.22,
+        lajuY: -0.12 - Math.random() * 0.2,
+        fasa: Math.random() * Math.PI * 2,
+        lajuFasa: 0.01 + Math.random() * 0.015,
+        alfaAsas: 0.06 + Math.random() * 0.09,
+        warna
+      };
+    });
+
+    const senaraiKilauan = Array.from({ length: 36 }, () => {
+      const warna = paletBokeh[Math.floor(Math.random() * paletBokeh.length)];
+      return {
+        x: Math.random() * lebar,
+        y: Math.random() * tinggi,
+        saiz: 1.1 + Math.random() * 2.1,
+        lajuX: (Math.random() - 0.35) * 0.28,
+        lajuY: -0.2 - Math.random() * 0.35,
+        fasa: Math.random() * Math.PI * 2,
+        lajuKelip: 0.025 + Math.random() * 0.035,
+        bintang: Math.random() > 0.72,
+        warna
+      };
+    });
+
+    function lukisBingkai() {
+      ctx.clearRect(0, 0, lebar, tinggi);
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < senaraiBokeh.length; i++) {
+        const b = senaraiBokeh[i];
+        b.fasa += b.lajuFasa;
+        b.x += b.lajuX + Math.sin(b.fasa) * 0.15;
+        b.y += b.lajuY;
+
+        if (b.y < -b.jejari * 2) {
+          b.y = tinggi + b.jejari;
+          b.x = Math.random() * lebar;
+        }
+        if (b.x < -b.jejari * 2) b.x = lebar + b.jejari;
+        if (b.x > lebar + b.jejari * 2) b.x = -b.jejari;
+
+        const alfa = b.alfaAsas * (0.65 + 0.35 * Math.sin(b.fasa));
+        const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.jejari);
+        grad.addColorStop(0, `rgba(${b.warna[0]}, ${b.warna[1]}, ${b.warna[2]}, ${alfa})`);
+        grad.addColorStop(0.55, `rgba(${b.warna[0]}, ${b.warna[1]}, ${b.warna[2]}, ${alfa * 0.4})`);
+        grad.addColorStop(1, `rgba(${b.warna[0]}, ${b.warna[1]}, ${b.warna[2]}, 0)`);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.jejari, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < senaraiKilauan.length; i++) {
+        const s = senaraiKilauan[i];
+        s.fasa += s.lajuKelip;
+        s.x += s.lajuX + Math.cos(s.fasa * 0.7) * 0.18;
+        s.y += s.lajuY;
+
+        if (s.y < -15) {
+          s.y = tinggi + 15;
+          s.x = Math.random() * lebar;
+        }
+        if (s.x < -15) s.x = lebar + 15;
+        if (s.x > lebar + 15) s.x = -15;
+
+        const kelip = 0.25 + 0.75 * Math.abs(Math.sin(s.fasa));
+        const halo = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.saiz * 4);
+        halo.addColorStop(0, `rgba(255, 255, 255, ${0.85 * kelip})`);
+        halo.addColorStop(0.4, `rgba(${s.warna[0]}, ${s.warna[1]}, ${s.warna[2]}, ${0.42 * kelip})`);
+        halo.addColorStop(1, `rgba(${s.warna[0]}, ${s.warna[1]}, ${s.warna[2]}, 0)`);
+
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.saiz * 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.bintang && kelip > 0.72) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.75 * kelip})`;
+          ctx.lineWidth = 1;
+          const pjg = s.saiz * 3.8;
+          ctx.beginPath();
+          ctx.moveTo(s.x - pjg, s.y);
+          ctx.lineTo(s.x + pjg, s.y);
+          ctx.moveTo(s.x, s.y - pjg);
+          ctx.lineTo(s.x, s.y + pjg);
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(lukisBingkai);
+    }
+
+    lukisBingkai();
+  })();
+
+  /* =========================================================
+     SISTEM MUZIK LATAR (MUSIC) + AUTO-PERLAHAN BILA WATAK BERCAKAP
+     ========================================================= */
+  let bgmAktif = true;
+  let watakSedangBercakap = false;
+  const VOLUME_BGM_NORMAL = 0.25;
+  const VOLUME_BGM_PERLAHAN = 0.04;
+
+  function kemaskiniButangBgm(sedangMain) {
+    const btn = document.getElementById('btnToggleBgm');
+    if (!btn) return;
+    if (sedangMain) {
+      btn.innerText = '🎵 MUSIC';
+      btn.classList.add('aktif');
+    } else {
+      btn.innerText = '🔇 MUSIC';
+      btn.classList.remove('aktif');
+    }
+  }
+
+  function mulaBgm() {
+    const bgm = document.getElementById('bgMusic');
+    if (!bgm || !bgmAktif) return;
+    bgm.volume = watakSedangBercakap ? VOLUME_BGM_PERLAHAN : VOLUME_BGM_NORMAL;
+    bgm.play()
+      .then(() => kemaskiniButangBgm(true))
+      .catch(() => kemaskiniButangBgm(false));
+  }
+
+  function toggleBgm() {
+    const bgm = document.getElementById('bgMusic');
+    if (!bgm) return;
+
+    if (bgm.paused) {
+      bgmAktif = true;
+      mulaBgm();
+    } else {
+      bgmAktif = false;
+      bgm.pause();
+      kemaskiniButangBgm(false);
+    }
+  }
+
+  function perlahankanBgm(perlahan) {
+    const bgm = document.getElementById('bgMusic');
+    if (!bgm || bgm.paused) return;
+    bgm.volume = perlahan ? VOLUME_BGM_PERLAHAN : VOLUME_BGM_NORMAL;
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#btnToggleBgm')) return;
+    const bgm = document.getElementById('bgMusic');
+    if (bgmAktif && bgm && bgm.paused) {
+      mulaBgm();
+    }
+  }, { once: true });
+
+  /* =========================================================
+     SEKATAN SERTA-MERTA BLYNK & WIFI UNTUK PENGGUNA LUAR WIFI
+     ========================================================= */
+  function adalahHosWifiLokal() {
+    const host = (window.location.hostname || '').toLowerCase();
+    if (!host) return false;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.local')) {
+      return true;
+    }
+    if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    if (/^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(host)) return true;
+    return false;
+  }
+
   const MASA_MINUM = 60 * 60;
   const MASA_SENAMAN = 30 * 60;
   const HAD_AIR_MAKS = 2500;
@@ -604,9 +1255,15 @@
   let modelAI = null;
   let amaranTerakhirEsp = "";
   let kunciTindihHingga = 0;
+
+  // Disekat secara lalai serta-merta sehingga disahkan berada dalam Wi-Fi yang sama
   let aksesWiFiSama = false;
   let blynkOnline = false;
   let espOnline = false;
+  let sejarahChatAI = [];
+  let timerTutupBubble = null;
+  let indeksKataTerakhir = -1;
+  let audioWatakAktif = null;
 
   mobilenet.load().then(model => { modelAI = model; });
 
@@ -615,11 +1272,12 @@
       appTitle: "AI DAILY HEALTH ASSISTANT",
       espWait: "⚪ ESP32: Menunggu (Wi-Fi)",
       espOn: "🟢 ESP32: Bersambung",
-      espLocked: "🔒 ESP32: Wi-Fi Sama Sahaja",
+      espLocked: "🔒 ESP32 / Wi-Fi: Disekat",
       blynkOn: "🟢 Blynk: Online",
       blynkOff: "⚪ Blynk: Offline",
-      blynkLocked: "🔒 Blynk: Dikunci (Luar Wi-Fi)",
-      testSound: "🔊 UJI BUNYI PENGGERA (AKTIFKAN AUDIO)",
+      blynkLocked: "🔒 Blynk: Disekat",
+      msgSekatanLuar: "🔒 Sambungan Wi-Fi (ESP32) dan Blynk disekat secara serta-merta kerana anda berada di luar rangkaian Wi-Fi tempatan.",
+      testSound: "🔊 UJI BUNYI PENGGERA",
       timerMinum: "Minum Air (60m)",
       timerSenaman: "Bersenam (30m)",
       lblUmur: "1. Umur (tahun)",
@@ -642,7 +1300,7 @@
       titlePerlu: "KEPERLUAN",
       titleDiambil: "DIAMBIL",
       titleBaki: "BAKI KALORI",
-      lblTambahKalori: "Tambah Kalori Makanan",
+      lblTambahKalori: "🍱 Tambah Kalori Makanan",
       phKalori: "Masukkan nilai kcal secara manual...",
       btnTambahKalori: "+ TAMBAH KALORI MANUAL",
       lblKamera: "📸 TANGKAP / PILIH GAMBAR MAKANAN",
@@ -652,6 +1310,7 @@
       btnSuaraAir: "🎤 GUNA SUARA",
       btnMendengar: "🔴 MENDENGAR...",
       congratsAir: "TAHNIAH! ANDA TELAH CAPAI SASARAN MINUM AIR",
+      suaraAirPenuh: "Wah! Nampaknya awak telah minum air dengan secukupnya!",
       voicePrompt: "Sebut jumlah air diminum (cth: 250 ml atau 500)...",
       voiceUnknown: "Jumlah ml tidak dikesan. Cuba sebut nombor seperti '250 ml'.",
       voiceUnsupported: "Pelayar ini tidak menyokong input suara. Sila taip secara manual.",
@@ -662,30 +1321,42 @@
       alertReset: "Adakah anda pasti mahu memadam semua rekod dan reset sistem?",
       alertMinum: "💧 MASA MINUM AIR! (1 Jam telah berlalu)",
       alertSenaman: "🏃 MASA BERSENAM! (30 Minit telah berlalu)",
+      suaraMinum: "Um... dah cukup satu jam. Jangan lupa minum air sekarang ya, nanti badan awak cepat letih.",
+      suaraSenaman: "Dah 30 minit awak duduk... jom bangun dan bersenam ringan sekejap.",
+      kataKesihatan: [
+        "Um... jangan lupa jaga kesihatan ya. Badan yang sihat buat hati pun tenang.",
+        "Minum air kosong secukupnya... teh hijau pun bagus, tapi air masak tetap paling penting.",
+        "Kalau penat belajar atau hadap skrin, cuba rehatkan mata dan tarik nafas perlahan-lahan.",
+        "Bersenam 30 minit sehari dah cukup untuk buat badan awak rasa lebih cergas.",
+        "Jangan skip waktu makan ya... ambil makanan yang seimbang supaya tenaga awak kekal.",
+        "Tidur awal malam ni tau. Rehat yang cukup penting untuk kesihatan awak.",
+        "Saya sentiasa sokong awak. Jom capai sasaran kalori dan air hari ini sama-sama."
+      ],
       aiScanning: "⏳ AI sedang mengimbas gambar makanan anda...",
       aiLoading: "⏳ Memuatkan model AI kali pertama, sila tunggu sebentar...",
       aiError: "❌ Gagal memproses gambar. Sila pastikan sambungan internet aktif.",
       titleAiChat: "🤖 TANYA AI KESIHATAN",
-      badgeAiInstant: "⚡ Jawapan Serta-Merta",
+      badgeAiInstant: "⚡ AI Pintar Aktif",
       aiWelcome: "Hai! Tanya apa sahaja tentang kalori makanan, status baki kalori/air anda, BMI, atau tips kesihatan.",
       phSoalanAi: "Tanya soalan kesihatan anda...",
       btnHantarAi: "Tanya",
       chipsAi: [
-        "Status kalori & air saya?",
-        "Kalori nasi lemak?",
-        "Tips turun berat badan?",
-        "Kebaikan minum air 2500ml?"
+        "Cadangkan menu sihat untuk baki kalori saya",
+        "Analisis status kalori & air saya hari ini",
+        "Macam mana cara kurangkan lemak perut?",
+        "Berapa kalori nasi lemak ayam goreng?"
       ]
     },
     bi: {
       appTitle: "AI DAILY HEALTH ASSISTANT",
       espWait: "⚪ ESP32: Waiting (Wi-Fi)",
       espOn: "🟢 ESP32: Connected",
-      espLocked: "🔒 ESP32: Same Wi-Fi Only",
+      espLocked: "🔒 ESP32 / Wi-Fi: Blocked",
       blynkOn: "🟢 Blynk: Online",
       blynkOff: "⚪ Blynk: Offline",
-      blynkLocked: "🔒 Blynk: Locked (External)",
-      testSound: "🔊 TEST ALARM SOUND (ENABLE AUDIO)",
+      blynkLocked: "🔒 Blynk: Blocked",
+      msgSekatanLuar: "🔒 Wi-Fi (ESP32) and Blynk connections are immediately blocked because you are outside the local Wi-Fi network.",
+      testSound: "🔊 TEST ALARM SOUND",
       timerMinum: "Drink Water (60m)",
       timerSenaman: "Exercise (30m)",
       lblUmur: "1. Age (years)",
@@ -708,7 +1379,7 @@
       titlePerlu: "REQUIREMENT",
       titleDiambil: "CONSUMED",
       titleBaki: "REMAINING",
-      lblTambahKalori: "Add Food Calories",
+      lblTambahKalori: "🍱 Add Food Calories",
       phKalori: "Enter kcal value manually...",
       btnTambahKalori: "+ ADD CALORIES MANUALLY",
       lblKamera: "📸 CAPTURE / CHOOSE FOOD PHOTO",
@@ -718,6 +1389,7 @@
       btnSuaraAir: "🎤 USE VOICE",
       btnMendengar: "🔴 LISTENING...",
       congratsAir: "CONGRATULATIONS! YOU HAVE REACHED YOUR WATER INTAKE TARGET",
+      suaraAirPenuh: "Wow! It looks like you have drunk enough water!",
       voicePrompt: "Say the water amount drank (e.g., 250 ml or 500)...",
       voiceUnknown: "Could not detect ml amount. Try saying a number like '250 ml'.",
       voiceUnsupported: "This browser does not support voice input. Please type manually.",
@@ -728,27 +1400,145 @@
       alertReset: "Are you sure you want to clear all records and reset the system?",
       alertMinum: "💧 TIME TO DRINK WATER! (1 Hour has passed)",
       alertSenaman: "🏃 TIME TO EXERCISE! (30 Minutes have passed)",
+      suaraMinum: "Um... it has been an hour. Please drink some water now, okay? I want you to stay hydrated.",
+      suaraSenaman: "You have been sitting for 30 minutes... let's stand up and do some light stretching together.",
+      kataKesihatan: [
+        "Um... please take good care of your health. Staying healthy is really important to me.",
+        "Make sure to drink plenty of plain water... green tea is nice, but water comes first.",
+        "If you feel tired from studying or looking at the screen, rest your eyes and take a deep breath.",
+        "Just 30 minutes of light exercise a day helps keep your body strong and energized.",
+        "Don't skip your meals, okay? Balanced nutrition keeps your energy steady all day.",
+        "Try to sleep early tonight. Good rest helps your body recover properly.",
+        "I am always cheering for you. Let's reach today's calorie and water goals together."
+      ],
       aiScanning: "⏳ AI is scanning your food photo...",
       aiLoading: "⏳ Loading AI model for the first time, please wait...",
       aiError: "❌ Failed to process image. Please check your internet connection.",
       titleAiChat: "🤖 ASK HEALTH AI",
-      badgeAiInstant: "⚡ Instant Answer",
+      badgeAiInstant: "⚡ Smart AI Active",
       aiWelcome: "Hi! Ask anything about food calories, your remaining calorie/water status, BMI, or health tips.",
       phSoalanAi: "Ask your health question...",
       btnHantarAi: "Ask",
       chipsAi: [
-        "My calorie & water status?",
-        "Calories in nasi lemak?",
-        "Weight loss tips?",
-        "Benefits of 2500ml water?"
+        "Suggest a healthy meal for my remaining calories",
+        "Analyze my calorie & water status today",
+        "How can I lose belly fat safely?",
+        "How many calories in nasi lemak with fried chicken?"
       ]
     }
   };
 
-  function fokusKotakAI() {
+  /* =========================================================
+     FUNGSI WATAK KIRI (HANYA MAIN FAIL AUDIO ANDA SAHAJA)
+     ========================================================= */
+  function watakKiriBercakap(teksPaparan, adalahAmaran = false, failAudio = "") {
+    const bubble = document.getElementById('coachSpeechBubble');
+    const textEl = document.getElementById('coachSpeechText');
+    const btnCoach = document.getElementById('btnHealthCoach');
+
+    textEl.innerText = teksPaparan;
+    bubble.classList.toggle('amaran-timer', adalahAmaran);
+    bubble.classList.add('aktif');
+
+    if (timerTutupBubble) clearTimeout(timerTutupBubble);
+    timerTutupBubble = setTimeout(() => {
+      bubble.classList.remove('aktif');
+      watakSedangBercakap = false;
+      btnCoach.classList.remove('bercakap');
+      perlahankanBgm(false);
+    }, 8500);
+
+    if (audioWatakAktif) {
+      audioWatakAktif.pause();
+      audioWatakAktif.currentTime = 0;
+    }
+
+    if (failAudio) {
+      const asasLaluan = failAudio.replace(/\.mp3$/i, '');
+      const senaraiFormat = ['.mp3', '.wav', '.ogg', '.m4a'];
+      let indeksFormat = 0;
+
+      const cubaMainAudio = () => {
+        if (indeksFormat >= senaraiFormat.length) {
+          watakSedangBercakap = false;
+          btnCoach.classList.remove('bercakap');
+          perlahankanBgm(false);
+          return;
+        }
+
+        const laluanSemasa = asasLaluan + senaraiFormat[indeksFormat];
+        indeksFormat++;
+
+        const audio = new Audio(laluanSemasa);
+        audioWatakAktif = audio;
+
+        audio.onplay = () => {
+          watakSedangBercakap = true;
+          btnCoach.classList.add('bercakap');
+          perlahankanBgm(true);
+        };
+
+        audio.onended = () => {
+          watakSedangBercakap = false;
+          btnCoach.classList.remove('bercakap');
+          perlahankanBgm(false);
+        };
+
+        audio.onerror = () => {
+          cubaMainAudio();
+        };
+
+        audio.play().catch(() => {
+          watakSedangBercakap = false;
+          btnCoach.classList.remove('bercakap');
+          perlahankanBgm(false);
+        });
+      };
+
+      cubaMainAudio();
+    }
+  }
+
+  function sebutKataKesihatan() {
+    const senarai = kamusTeks[bahasaAktif].kataKesihatan;
+    let indeks = Math.floor(Math.random() * senarai.length);
+    if (indeks === indeksKataTerakhir && senarai.length > 1) {
+      indeks = (indeks + 1) % senarai.length;
+    }
+    indeksKataTerakhir = indeks;
+    const ayat = senarai[indeks];
+    const laluanMp3 = `audio/${bahasaAktif}_${indeks}.mp3`;
+    watakKiriBercakap(ayat, false, laluanMp3);
+  }
+
+  function tutupDialogCoach() {
+    document.getElementById('coachSpeechBubble').classList.remove('aktif');
+    if (audioWatakAktif) {
+      audioWatakAktif.pause();
+      audioWatakAktif.currentTime = 0;
+    }
+    watakSedangBercakap = false;
+    document.getElementById('btnHealthCoach').classList.remove('bercakap');
+    perlahankanBgm(false);
+  }
+
+  function toggleAiChat(paksaStatus) {
     const card = document.getElementById('aiAssistantCard');
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    document.getElementById('inputSoalanAI').focus();
+    if (typeof paksaStatus === 'boolean') {
+      card.classList.toggle('aktif', paksaStatus);
+    } else {
+      card.classList.toggle('aktif');
+    }
+
+    if (card.classList.contains('aktif')) {
+      setTimeout(() => document.getElementById('inputSoalanAI').focus(), 100);
+      const chatBox = document.getElementById('aiChatBox');
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  }
+
+  function fokusKotakAI() {
+    toggleAiChat(true);
   }
 
   function pilihBahasa(lang) {
@@ -757,10 +1547,17 @@
     terapkanBahasa();
     simpanKeadaan();
     hantarKePelayan();
+    mulaBgm();
   }
 
   function tukarBahasa() {
     pilihBahasa(bahasaAktif === 'bm' ? 'bi' : 'bm');
+  }
+
+  function maklumSekatanLuarWifi() {
+    if (!aksesWiFiSama) {
+      alert(kamusTeks[bahasaAktif].msgSekatanLuar);
+    }
   }
 
   function kemaskiniLencanaStatus() {
@@ -771,7 +1568,11 @@
     espBadge.classList.remove('esp-online', 'esp-locked');
     blynkBadge.classList.remove('esp-online', 'esp-locked');
 
-    if (!aksesWiFiSama) {
+    // Jika luar Wi-Fi atau belum disahkan lokal, sekat serta-merta
+    if (!adalahHosWifiLokal() || !aksesWiFiSama) {
+      aksesWiFiSama = false;
+      espOnline = false;
+      blynkOnline = false;
       espBadge.innerText = t.espLocked;
       espBadge.classList.add('esp-locked');
       blynkBadge.innerText = t.blynkLocked;
@@ -896,6 +1697,7 @@
         document.getElementById('paparSenaman').innerText = formatMasa(saatSenaman);
 
         if (sudahDikira && bmr > 0) {
+          document.getElementById('languageOverlay').style.display = 'none';
           kemaskiniPaparan();
           document.getElementById('borangData').classList.add('hidden');
           document.getElementById('paparanKeputusan').classList.remove('hidden');
@@ -905,9 +1707,10 @@
     terapkanBahasa();
   }
 
-  // Hanya hantar ke pelayan jika peranti berada dalam Wi-Fi yang sama
   async function hantarKePelayan() {
-    if (!aksesWiFiSama) return;
+    // Sekat penghantaran data ke ESP32 & Blynk jika pengguna di luar Wi-Fi
+    if (!adalahHosWifiLokal() || !aksesWiFiSama) return;
+
     kunciTindihHingga = Date.now() + 6000;
     try {
       await fetch('/api/kemaskini-web', {
@@ -942,131 +1745,70 @@
     { kataKunci: ['broccoli', 'cucumber', 'salad', 'cabbage', 'vegetable'], nama: 'Sayur-sayuran / Salad', kcal: 90 },
     { kataKunci: ['ice cream', 'sundae', 'chocolate', 'cake', 'doughnut', 'muffin', 'cookie'], nama: 'Pencuci Mulut / Kek / Aiskrim', kcal: 350 },
     { kataKunci: ['coffee', 'espresso', 'cup', 'mug', 'latte'], nama: 'Minuman Kopi / Teh Manis', kcal: 120 },
-    { kataKunci: ['bottle', 'pop bottle', 'can'], nama: 'Minuman Berkarbonat / Jus', kcal: 140 }
+    { kataKunci: ['bottle', 'pop bottle', 'can'], nama: 'Minuman Berkarbonat / Tin', kcal: 140 },
+    { kataKunci: ['egg', 'omelette'], nama: 'Hidangan Telur', kcal: 180 }
   ];
 
-  function cariKaloriDariLabel(senaraiRamalan) {
-    for (let item of senaraiRamalan) {
-      const namaObjek = item.className.toLowerCase();
-      for (let rekod of kamusKalori) {
-        if (rekod.kataKunci.some(k => namaObjek.includes(k))) {
-          return rekod;
+  async function prosesGambarMakanan(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const t = kamusTeks[bahasaAktif];
+    const imgEl = document.getElementById('previewImg');
+    const statusEl = document.getElementById('aiStatus');
+
+    imgEl.src = URL.createObjectURL(file);
+    imgEl.style.display = 'block';
+    statusEl.style.display = 'block';
+    statusEl.innerText = modelAI ? t.aiScanning : t.aiLoading;
+
+    imgEl.onload = async () => {
+      try {
+        if (!modelAI) {
+          modelAI = await mobilenet.load();
         }
-      }
-    }
-    return { nama: `Makanan (${senaraiRamalan[0].className.split(',')[0]})`, kcal: 300 };
-  }
+        const ramalan = await modelAI.classify(imgEl);
+        let padanan = null;
 
-  function formatMasa(jumlahSaat) {
-    const minit = Math.floor(jumlahSaat / 60);
-    const saat = jumlahSaat % 60;
-    return String(minit).padStart(2, '0') + ':' + String(saat).padStart(2, '0');
-  }
-
-  function bunyiPenggeraKuat() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      for (let i = 0; i < 4; i++) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(1250, ctx.currentTime + i * 0.45);
-        gain.gain.setValueAtTime(1.0, ctx.currentTime + i * 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.45);
-        osc.stop(ctx.currentTime + i * 0.45 + 0.28);
-      }
-    } catch (e) {}
-  }
-
-  function tunjukAmaran(mesej) {
-    const banner = document.getElementById('alertBanner');
-    banner.innerText = mesej;
-    banner.style.display = 'block';
-    bunyiPenggeraKuat();
-    setTimeout(() => { banner.style.display = 'none'; }, 6000);
-  }
-
-  async function semakStatusPelayan() {
-    try {
-      const res = await fetch('/api/data-esp32');
-      const data = await res.json();
-
-      aksesWiFiSama = Boolean(data.aksesLokal);
-      blynkOnline = Boolean(data.blynkOnline);
-
-      if (!aksesWiFiSama) {
-        espOnline = false;
-        kemaskiniLencanaStatus();
-        return;
-      }
-
-      espOnline = Boolean(data.masaKemaskini && (Date.now() - data.masaKemaskini < 10000));
-      kemaskiniLencanaStatus();
-
-      if (Date.now() < kunciTindihHingga) return;
-
-      let adaSync = false;
-      if (!data.perluSyncKeEsp && data.bmr > 0 && data.diambil > kaloriDiambil) {
-        bmr = data.bmr;
-        keperluanKalori = data.keperluan;
-        kaloriDiambil = data.diambil;
-        bakiKalori = data.baki;
-        sudahDikira = true;
-        adaSync = true;
-      }
-      if (!data.perluSyncKeEsp && typeof data.air === 'number' && data.air > airDiambil) {
-        airDiambil = Math.min(HAD_AIR_MAKS, data.air);
-        adaSync = true;
-      }
-
-      if (adaSync) {
-        if (sudahDikira) {
-          document.getElementById('borangData').classList.add('hidden');
-          document.getElementById('paparanKeputusan').classList.remove('hidden');
+        for (const r of ramalan) {
+          const labelKecil = r.className.toLowerCase();
+          for (const item of kamusKalori) {
+            if (item.kataKunci.some(k => labelKecil.includes(k))) {
+              padanan = item;
+              break;
+            }
+          }
+          if (padanan) break;
         }
+
+        const namaDikesan = padanan ? padanan.nama : (ramalan[0] ? ramalan[0].className.split(',')[0] : 'Hidangan Makanan');
+        const nilaiKcal = padanan ? padanan.kcal : 350;
+
+        kaloriDiambil += nilaiKcal;
+        bakiKalori = Math.max(0, Number((keperluanKalori - kaloriDiambil).toFixed(1)));
         kemaskiniPaparan();
         simpanKeadaan();
-      }
+        hantarKePelayan();
 
-      if (data.amaran && data.amaran !== amaranTerakhirEsp) {
-        amaranTerakhirEsp = data.amaran;
-        tunjukAmaran("📡 ESP32-S3: " + data.amaran);
+        statusEl.innerText = bahasaAktif === 'bm'
+          ? `✅ Dikesan: ${namaDikesan} (+${nilaiKcal} kcal ditambah)`
+          : `✅ Detected: ${namaDikesan} (+${nilaiKcal} kcal added)`;
+      } catch (err) {
+        statusEl.innerText = t.aiError;
       }
-    } catch (e) {}
+      event.target.value = '';
+    };
   }
-
-  setInterval(semakStatusPelayan, 2000);
-
-  setInterval(() => {
-    const t = kamusTeks[bahasaAktif];
-    saatMinum--;
-    if (saatMinum <= 0) {
-      tunjukAmaran(t.alertMinum);
-      saatMinum = MASA_MINUM;
-    }
-    document.getElementById('paparMinum').innerText = formatMasa(saatMinum);
-
-    saatSenaman--;
-    if (saatSenaman <= 0) {
-      tunjukAmaran(t.alertSenaman);
-      saatSenaman = MASA_SENAMAN;
-    }
-    document.getElementById('paparSenaman').innerText = formatMasa(saatSenaman);
-
-    simpanKeadaan();
-  }, 1000);
 
   function kiraKalori() {
     const t = kamusTeks[bahasaAktif];
-    const umur = parseFloat(document.getElementById('umur').value);
-    const berat = parseFloat(document.getElementById('berat').value);
-    const tinggi = parseFloat(document.getElementById('tinggi').value);
-    const jantina = parseInt(document.getElementById('jantina').value);
-    const multiplier = parseFloat(document.getElementById('aktiviti').value);
+    const umur = Number(document.getElementById('umur').value);
+    const berat = Number(document.getElementById('berat').value);
+    const tinggi = Number(document.getElementById('tinggi').value);
+    const jantina = document.getElementById('jantina').value;
+    const faktor = Number(document.getElementById('aktiviti').value);
 
-    if (!umur || !berat || !tinggi) {
+    if (!umur || !berat || !tinggi || umur <= 0 || berat <= 0 || tinggi <= 0) {
       alert(t.alertLengkap);
       return;
     }
@@ -1074,32 +1816,48 @@
     beratPengguna = berat;
     tinggiPengguna = tinggi;
 
-    if (jantina === 1) {
-      bmr = (10 * berat) + (6.25 * tinggi) - (5 * umur) + 5;
-    } else {
-      bmr = (10 * berat) + (6.25 * tinggi) - (5 * umur) - 161;
-    }
-
-    keperluanKalori = bmr * multiplier;
-    bakiKalori = keperluanKalori - kaloriDiambil;
-    if (bakiKalori < 0) bakiKalori = 0;
+    let hasilBmr = (10 * berat) + (6.25 * tinggi) - (5 * umur) + (jantina === '1' ? 5 : -161);
+    bmr = Math.max(0, Math.round(hasilBmr));
+    keperluanKalori = Math.round(bmr * faktor);
+    bakiKalori = Math.max(0, Number((keperluanKalori - kaloriDiambil).toFixed(1)));
     sudahDikira = true;
 
     kemaskiniPaparan();
-    simpanKeadaan();
-    hantarKePelayan();
     document.getElementById('borangData').classList.add('hidden');
     document.getElementById('paparanKeputusan').classList.remove('hidden');
+
+    simpanKeadaan();
+    hantarKePelayan();
+  }
+
+  function kemaskiniPaparan() {
+    const paparBmr = Number(Number(bmr).toFixed(1));
+    const paparPerlu = Number(Number(keperluanKalori).toFixed(1));
+    const paparDiambil = Number(Number(kaloriDiambil).toFixed(1));
+    const paparBaki = Number(Number(bakiKalori).toFixed(1));
+
+    document.getElementById('valBmr').innerText = `${paparBmr} kcal`;
+    document.getElementById('valPerlu').innerText = `${paparPerlu} kcal`;
+    document.getElementById('valDiambil').innerText = `${paparDiambil} kcal`;
+    document.getElementById('valBaki').innerText = `${paparBaki} kcal`;
+    document.getElementById('valAir').innerText = airDiambil;
+
+    const peratus = Math.min(100, Math.round((airDiambil / HAD_AIR_MAKS) * 100));
+    document.getElementById('waterBar').style.width = `${peratus}%`;
+
+    const congratsEl = document.getElementById('waterCongrats');
+    congratsEl.style.display = airDiambil >= HAD_AIR_MAKS ? 'block' : 'none';
   }
 
   function tambahKalori() {
-    const nilai = parseFloat(document.getElementById('inputKalori').value);
+    const inp = document.getElementById('inputKalori');
+    const nilai = Number(inp.value);
     if (!nilai || nilai <= 0) return;
 
-    kaloriDiambil += nilai;
-    bakiKalori = keperluanKalori - kaloriDiambil;
-    if (bakiKalori < 0) bakiKalori = 0;
-    document.getElementById('inputKalori').value = "";
+    kaloriDiambil += Math.round(nilai);
+    bakiKalori = Math.max(0, Number((keperluanKalori - kaloriDiambil).toFixed(1)));
+    inp.value = '';
+
     kemaskiniPaparan();
     simpanKeadaan();
     hantarKePelayan();
@@ -1107,336 +1865,351 @@
 
   function tambahAir(jumlahMl) {
     const t = kamusTeks[bahasaAktif];
-    const nilai = Number(jumlahMl);
-    if (!nilai || nilai <= 0) return;
+    const tambah = Math.round(Number(jumlahMl) || 0);
+    if (tambah <= 0) return;
 
     if (airDiambil >= HAD_AIR_MAKS) {
       document.getElementById('voiceStatus').innerText = t.waterMaxReached;
       return;
     }
 
-    airDiambil = Math.min(HAD_AIR_MAKS, airDiambil + nilai);
-    document.getElementById('voiceStatus').innerText = `${t.waterAdded}${nilai} ml (${airDiambil}/${HAD_AIR_MAKS} ml)`;
-
-    if (airDiambil >= HAD_AIR_MAKS) {
-      bunyiPenggeraKuat();
-    }
+    const belumCapaiSebelumIni = airDiambil < HAD_AIR_MAKS;
+    airDiambil = Math.min(HAD_AIR_MAKS, airDiambil + tambah);
+    document.getElementById('voiceStatus').innerText = `${t.waterAdded}${tambah} ml (${airDiambil}/${HAD_AIR_MAKS} ml)`;
 
     kemaskiniPaparan();
     simpanKeadaan();
     hantarKePelayan();
+
+    if (belumCapaiSebelumIni && airDiambil >= HAD_AIR_MAKS) {
+      watakKiriBercakap(t.suaraAirPenuh, false, `audio/${bahasaAktif}_air_penuh.mp3`);
+    }
   }
 
   function tambahAirManual() {
-    const input = document.getElementById('inputAirManual');
-    const nilai = parseFloat(input.value);
+    const inp = document.getElementById('inputAirManual');
+    const nilai = Number(inp.value);
     if (!nilai || nilai <= 0) return;
-    input.value = "";
     tambahAir(nilai);
-  }
-
-  function ekstrakMlDariSuara(ucapan) {
-    const teks = ucapan.toLowerCase();
-    const padananNombor = teks.match(/(\d+)/);
-    if (padananNombor) return parseInt(padananNombor[1], 10);
-
-    if (teks.includes('segelas') || teks.includes('satu gelas') || teks.includes('one glass') || teks.includes('a glass')) return 250;
-    if (teks.includes('sebotol') || teks.includes('satu botol') || teks.includes('one bottle') || teks.includes('a bottle')) return 500;
-    if (teks.includes('seliter') || teks.includes('satu liter') || teks.includes('one liter') || teks.includes('1000')) return 1000;
-    if (teks.includes('lima ratus') || teks.includes('five hundred')) return 500;
-    if (teks.includes('dua ratus') || teks.includes('two hundred')) return 200;
-    if (teks.includes('seratus') || teks.includes('one hundred')) return 100;
-    return 0;
+    inp.value = '';
   }
 
   function mulaInputSuara() {
     const t = kamusTeks[bahasaAktif];
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      document.getElementById('voiceStatus').innerText = t.voiceUnsupported;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const statusEl = document.getElementById('voiceStatus');
+    const btn = document.getElementById('btnSuaraAir');
+
+    if (!SpeechRec) {
+      statusEl.innerText = t.voiceUnsupported;
       return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = bahasaAktif === 'bm' ? 'ms-MY' : 'en-US';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
+    const rec = new SpeechRec();
+    rec.lang = bahasaAktif === 'bm' ? 'ms-MY' : 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
 
-    const btn = document.getElementById('btnSuaraAir');
+    perlahankanBgm(true);
     btn.classList.add('listening');
     btn.innerText = t.btnMendengar;
-    document.getElementById('voiceStatus').innerText = t.voicePrompt;
+    statusEl.innerText = t.voicePrompt;
 
-    recognition.onresult = (event) => {
-      const transkrip = event.results[0][0].transcript;
-      const ml = ekstrakMlDariSuara(transkrip);
-      if (ml > 0) {
-        tambahAir(ml);
-      } else {
-        document.getElementById('voiceStatus').innerText = `${t.voiceUnknown} ("${transkrip}")`;
-      }
-    };
+    rec.onresult = (event) => {
+      const teks = event.results[0][0].transcript.toLowerCase();
+      let jumlahMl = 0;
 
-    recognition.onerror = (event) => {
-      document.getElementById('voiceStatus').innerText = "Error: " + event.error;
-    };
-
-    recognition.onend = () => {
-      btn.classList.remove('listening');
-      btn.innerText = kamusTeks[bahasaAktif].btnSuaraAir;
-    };
-
-    recognition.start();
-  }
-
-  function janaJawapanAI(soalanAsal) {
-    const q = soalanAsal.toLowerCase().trim();
-    const isBM = bahasaAktif === 'bm';
-
-    if (
-      q.includes('status') || q.includes('baki') || q.includes('remaining') ||
-      q.includes('left') || q.includes('saya') || q.includes('my ') ||
-      q.includes('ringkasan') || q.includes('summary')
-    ) {
-      const bakiAir = Math.max(0, HAD_AIR_MAKS - airDiambil);
-      if (!sudahDikira || bmr <= 0) {
-        return isBM
-          ? `📊 Anda belum mengisi data BMR lagi. Sila masukkan Umur, Berat, dan Tinggi di bawah dahulu.\n💧 Rekod air semasa anda: ${airDiambil} / 2500 ml (Baki: ${bakiAir} ml).`
-          : `📊 You haven't calculated your BMR yet. Please fill in your Age, Weight, and Height below first.\n💧 Your current water intake: ${airDiambil} / 2500 ml (${bakiAir} ml left).`;
-      }
-      return isBM
-        ? `📊 Ringkasan Kesihatan Anda:\n• BMR: ${Math.round(bmr)} kcal\n• Keperluan Harian: ${Math.round(keperluanKalori)} kcal\n• Kalori Diambil: ${Math.round(kaloriDiambil)} kcal\n• Baki Kalori: ${Math.round(bakiKalori)} kcal\n• Minum Air: ${airDiambil} / 2500 ml (${airDiambil >= 2500 ? 'Sasaran Tercapai!' : 'Baki ' + bakiAir + ' ml'})`
-        : `📊 Your Health Summary:\n• BMR: ${Math.round(bmr)} kcal\n• Daily Need: ${Math.round(keperluanKalori)} kcal\n• Consumed: ${Math.round(kaloriDiambil)} kcal\n• Remaining Calories: ${Math.round(bakiKalori)} kcal\n• Water Intake: ${airDiambil} / 2500 ml (${airDiambil >= 2500 ? 'Target Reached!' : bakiAir + ' ml left'})`;
-    }
-
-    if (q.includes('bmi')) {
-      const b = beratPengguna || parseFloat(document.getElementById('berat').value);
-      const t = tinggiPengguna || parseFloat(document.getElementById('tinggi').value);
-      if (b > 0 && t > 0) {
-        const bmi = b / Math.pow(t / 100, 2);
-        let kategoriBM = 'Normal';
-        let kategoriBI = 'Normal';
-        if (bmi < 18.5) { kategoriBM = 'Kurang Berat Badan'; kategoriBI = 'Underweight'; }
-        else if (bmi >= 25 && bmi < 30) { kategoriBM = 'Berlebihan Berat Badan'; kategoriBI = 'Overweight'; }
-        else if (bmi >= 30) { kategoriBM = 'Obesiti'; kategoriBI = 'Obese'; }
-        return isBM
-          ? `⚖️ BMI anda ialah ${bmi.toFixed(1)} (${kategoriBM}). Julat BMI sihat ialah 18.5 - 24.9.`
-          : `⚖️ Your BMI is ${bmi.toFixed(1)} (${kategoriBI}). A healthy BMI range is 18.5 - 24.9.`;
-      }
-      return isBM
-        ? '⚖️ Sila masukkan Berat (kg) dan Tinggi (cm) anda terlebih dahulu untuk AI mengira BMI anda.'
-        : '⚖️ Please enter your Weight (kg) and Height (cm) first so AI can calculate your BMI.';
-    }
-
-    const senaraiMakanan = [
-      { kunci: ['nasi lemak'], bm: '🍛 Nasi Lemak biasa mengandungi sekitar 450 - 650 kcal (lebih tinggi jika tambah ayam goreng/sambal lebih).', bi: '🍛 A standard serving of Nasi Lemak contains around 450 - 650 kcal (higher with fried chicken or extra sambal).' },
-      { kunci: ['roti canai'], bm: '🫓 Sekeping Roti Canai kosong mengandungi ~300 kcal (bersama kuah dal/kari).', bi: '🫓 One plain Roti Canai contains ~300 kcal (served with dhal/curry).' },
-      { kunci: ['teh tarik', 'milo', 'kopi', 'coffee'], bm: '☕ Secawan Teh Tarik / Milo manis mengandungi sekitar 140 - 200 kcal. Pilih kurang manis untuk jimat kalori!', bi: '☕ A cup of sweet Teh Tarik / Milo has around 140 - 200 kcal. Order "less sweet" to save calories!' },
-      { kunci: ['nasi putih', 'white rice', 'rice'], bm: '🍚 Sepinggan Nasi Putih (1 cawan / ~150g) mengandungi sekitar 200 kcal.', bi: '🍚 One cup of cooked white rice (~150g) contains around 200 kcal.' },
-      { kunci: ['ayam goreng', 'fried chicken'], bm: '🍗 Seketul Ayam Goreng mengandungi sekitar 250 - 320 kcal. Ayam panggang/rebus hanya ~180 kcal.', bi: '🍗 One piece of fried chicken contains ~250 - 320 kcal. Grilled/steamed chicken is only ~180 kcal.' },
-      { kunci: ['mee goreng', 'nasi goreng', 'char kuey teow'], bm: '🍜 Sepinggan Mee Goreng / Nasi Goreng mengandungi sekitar 500 - 650 kcal.', bi: '🍜 A plate of fried noodles / fried rice contains around 500 - 650 kcal.' },
-      { kunci: ['burger', 'pizza'], bm: '🍔 Sebiji Burger biasa ~450-550 kcal, manakala 2 keping Pizza ~540 kcal.', bi: '🍔 A regular Burger is ~450-550 kcal, while 2 slices of Pizza are ~540 kcal.' },
-      { kunci: ['telur', 'egg'], bm: '🥚 Sebiji telur rebus mengandungi ~70 kcal, manakala telur goreng sekitar ~110 kcal.', bi: '🥚 One boiled egg has ~70 kcal, while a fried egg has around ~110 kcal.' },
-      { kunci: ['pisang', 'banana', 'epal', 'apple', 'buah', 'fruit'], bm: '🍎 Sebiji epal atau pisang bersaiz sederhana mengandungi sekitar 90 - 105 kcal serta kaya serat.', bi: '🍎 A medium apple or banana contains around 90 - 105 kcal and is rich in fiber.' }
-    ];
-
-    for (let item of senaraiMakanan) {
-      if (item.kunci.some(k => q.includes(k))) {
-        return isBM ? item.bm : item.bi;
-      }
-    }
-
-    if (q.includes('air') || q.includes('water') || q.includes('2500') || q.includes('dehidrasi') || q.includes('hydrat')) {
-      return isBM
-        ? '💧 Minum 2000 - 2500 ml air kosong sehari membantu meningkatkan metabolisme, mengekalkan fokus otak, melancarkan penghadaman, dan mengelakkan keletihan.'
-        : '💧 Drinking 2000 - 2500 ml of plain water daily boosts metabolism, sharpens brain focus, aids digestion, and prevents fatigue.';
-    }
-
-    if (q.includes('turun') || q.includes('kurus') || q.includes('diet') || q.includes('weight loss') || q.includes('lose weight')) {
-      return isBM
-        ? '⚖️ Tips Turun Berat Sihat:\n1. Kekalkan defisit kalori 300-500 kcal bawah keperluan harian anda.\n2. Utamakan protein (ayam, ikan, telur) & sayur.\n3. Kurangkan minuman bergula dan cukupkan 2500 ml air kosong.'
-        : '⚖️ Healthy Weight Loss Tips:\n1. Maintain a 300-500 kcal deficit below your daily requirement.\n2. Prioritize lean protein (chicken, fish, eggs) & vegetables.\n3. Cut sugary drinks and hit your 2500 ml water goal.';
-    }
-
-    if (q.includes('senam') || q.includes('exercise') || q.includes('workout') || q.includes('jogging') || q.includes('lari')) {
-      return isBM
-        ? '🏃 Disarankan bersenam sekurang-kurangnya 30 minit sehari (5 hari seminggu) seperti berjalan pantas, berjoging, berbasikal, atau regangan ringan setiap 30 minit belajar/bekerja.'
-        : '🏃 Aim for at least 30 minutes of exercise daily (5 days a week) such as brisk walking, jogging, cycling, or light stretching every 30 minutes of sitting.';
-    }
-
-    if (q.includes('bmr')) {
-      return isBM
-        ? '🔥 BMR (Basal Metabolic Rate) ialah jumlah kalori minimum yang dibakar oleh badan anda semasa berehat sepenuhnya untuk mengekalkan fungsi organ penting.'
-        : '🔥 BMR (Basal Metabolic Rate) is the minimum number of calories your body burns at complete rest to sustain vital organ functions.';
-    }
-    if (q.includes('tidur') || q.includes('sleep') || q.includes('stres') || q.includes('stress')) {
-      return isBM
-        ? '😴 Tidur berkualiti selama 7 - 8 jam setiap malam membantu mengawal hormon selera makan dan memulihkan tenaga badan serta minda.'
-        : '😴 Getting 7 - 8 hours of quality sleep each night regulates appetite hormones and restores physical and mental energy.';
-    }
-
-    if (q.includes('hai') || q.includes('hello') || q.includes('hi') || q.includes('assalamualaikum')) {
-      return isBM
-        ? '👋 Hai! Saya pembantu AI kesihatan anda. Cuba tanya tentang kalori makanan (cth: "kalori nasi lemak"), "BMI saya", "status saya", atau tips diet & senaman!'
-        : '👋 Hi! I am your AI Health Assistant. Try asking about food calories (e.g., "calories in nasi lemak"), "my BMI", "my status", or fitness tips!';
-    }
-
-    return isBM
-      ? '💡 Tip Kesihatan AI: Amalkan pinggan sihat Suku-Suku Separuh (¼ karbohidrat, ¼ protein, ½ sayur/buah), hadkan gula, dan capai 2500 ml air sehari. Cuba tanya tentang makanan tertentu (cth: "kalori ayam goreng"), "BMI saya", atau "status saya"!'
-      : '💡 AI Health Tip: Follow a balanced plate (¼ carbs, ¼ protein, ½ veggies/fruits), limit added sugar, and reach 2500 ml of water daily. Try asking about a food (e.g., "calories in fried chicken"), "my BMI", or "my status"!';
-  }
-
-  function hantarSoalanAI() {
-    const input = document.getElementById('inputSoalanAI');
-    const soalan = input.value.trim();
-    if (!soalan) return;
-
-    const chatBox = document.getElementById('aiChatBox');
-
-    const divUser = document.createElement('div');
-    divUser.className = 'msg-user';
-    divUser.innerText = soalan;
-    chatBox.appendChild(divUser);
-
-    const jawapan = janaJawapanAI(soalan);
-    const divAi = document.createElement('div');
-    divAi.className = 'msg-ai';
-    divAi.innerText = jawapan;
-    chatBox.appendChild(divAi);
-
-    input.value = '';
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  function mulaSuaraSoalanAI() {
-    const t = kamusTeks[bahasaAktif];
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      alert(t.voiceUnsupported);
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-    recognition.lang = bahasaAktif === 'bm' ? 'ms-MY' : 'en-US';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    const btn = document.getElementById('btnMicAI');
-    btn.classList.add('listening');
-
-    recognition.onresult = (event) => {
-      const ucapan = event.results[0][0].transcript;
-      document.getElementById('inputSoalanAI').value = ucapan;
-      hantarSoalanAI();
-    };
-
-    recognition.onend = () => {
-      btn.classList.remove('listening');
-    };
-
-    recognition.start();
-  }
-
-  async function prosesGambarMakanan(event) {
-    const t = kamusTeks[bahasaAktif];
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const statusBox = document.getElementById('aiStatus');
-    const previewImg = document.getElementById('previewImg');
-
-    statusBox.style.display = 'block';
-    statusBox.innerText = t.aiScanning;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      previewImg.src = e.target.result;
-      previewImg.style.display = 'block';
-
-      previewImg.onload = async function() {
-        try {
-          if (!modelAI) {
-            statusBox.innerText = t.aiLoading;
-            modelAI = await mobilenet.load();
-          }
-
-          const ramalan = await modelAI.classify(previewImg);
-          const hasil = cariKaloriDariLabel(ramalan);
-
-          kaloriDiambil += hasil.kcal;
-          bakiKalori = keperluanKalori - kaloriDiambil;
-          if (bakiKalori < 0) bakiKalori = 0;
-          kemaskiniPaparan();
-          simpanKeadaan();
-          hantarKePelayan();
-
-          statusBox.innerText = `✅ ${hasil.nama} (+${hasil.kcal} kcal)`;
-        } catch (err) {
-          statusBox.innerText = t.aiError;
+      const padananNombor = teks.match(/\d+/);
+      if (padananNombor) {
+        jumlahMl = parseInt(padananNombor[0], 10);
+        if (teks.includes('liter') && jumlahMl <= 5) {
+          jumlahMl = jumlahMl * 1000;
         }
-      };
+      } else if (teks.includes('satu liter') || teks.includes('seribu') || teks.includes('one liter') || teks.includes('thousand')) {
+        jumlahMl = 1000;
+      } else if (teks.includes('lima ratus') || teks.includes('setengah liter') || teks.includes('five hundred') || teks.includes('half liter')) {
+        jumlahMl = 500;
+      } else if (teks.includes('dua ratus lima puluh') || teks.includes('two hundred fifty') || teks.includes('two fifty') || teks.includes('secawan') || teks.includes('cup')) {
+        jumlahMl = 250;
+      } else if (teks.includes('dua ratus') || teks.includes('two hundred')) {
+        jumlahMl = 200;
+      } else if (teks.includes('seratus') || teks.includes('one hundred')) {
+        jumlahMl = 100;
+      }
+
+      if (jumlahMl > 0) {
+        document.getElementById('inputAirManual').value = jumlahMl;
+        tambahAir(jumlahMl);
+        document.getElementById('inputAirManual').value = '';
+      } else {
+        statusEl.innerText = t.voiceUnknown;
+      }
     };
-    reader.readAsDataURL(file);
-    event.target.value = "";
-  }
 
-  function kemaskiniPaparan() {
-    const t = kamusTeks[bahasaAktif];
-    document.getElementById('valBmr').innerText = Math.round(bmr) + " kcal";
-    document.getElementById('valPerlu').innerText = Math.round(keperluanKalori) + " kcal";
-    document.getElementById('valDiambil').innerText = Math.round(kaloriDiambil) + " kcal";
-    document.getElementById('valBaki').innerText = Math.round(bakiKalori) + " kcal";
+    rec.onerror = () => {
+      statusEl.innerText = t.voiceUnknown;
+      if (!watakSedangBercakap) perlahankanBgm(false);
+    };
 
-    document.getElementById('valAir').innerText = Math.round(airDiambil);
-    const peratusAir = Math.min(100, (airDiambil / HAD_AIR_MAKS) * 100);
-    document.getElementById('waterBar').style.width = peratusAir + "%";
+    rec.onend = () => {
+      btn.classList.remove('listening');
+      btn.innerText = t.btnSuaraAir;
+      if (!watakSedangBercakap) perlahankanBgm(false);
+    };
 
-    const congratsBox = document.getElementById('waterCongrats');
-    if (airDiambil >= HAD_AIR_MAKS) {
-      congratsBox.innerText = t.congratsAir;
-      congratsBox.style.display = 'block';
-    } else {
-      congratsBox.style.display = 'none';
-    }
+    rec.start();
   }
 
   async function resetSistem() {
     const t = kamusTeks[bahasaAktif];
     if (!confirm(t.alertReset)) return;
 
-    kunciTindihHingga = Date.now() + 6000;
-    localStorage.removeItem(KUNCI_SIMPANAN);
-
-    bmr = 0; keperluanKalori = 0; kaloriDiambil = 0; bakiKalori = 0; airDiambil = 0;
-    beratPengguna = 0; tinggiPengguna = 0;
+    bmr = 0;
+    keperluanKalori = 0;
+    kaloriDiambil = 0;
+    bakiKalori = 0;
+    airDiambil = 0;
     saatMinum = MASA_MINUM;
     saatSenaman = MASA_SENAMAN;
     sudahDikira = false;
+    sejarahChatAI = [];
 
-    if (aksesWiFiSama) {
+    tutupDialogCoach();
+    document.getElementById('voiceStatus').innerText = '';
+    document.getElementById('aiStatus').style.display = 'none';
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('paparMinum').innerText = formatMasa(saatMinum);
+    document.getElementById('paparSenaman').innerText = formatMasa(saatSenaman);
+
+    kemaskiniPaparan();
+    document.getElementById('paparanKeputusan').classList.add('hidden');
+    document.getElementById('borangData').classList.remove('hidden');
+
+    simpanKeadaan();
+
+    // Sekat reset perkakasan ESP32 & Blynk untuk pengguna luar Wi-Fi
+    if (adalahHosWifiLokal() && aksesWiFiSama) {
+      kunciTindihHingga = Date.now() + 6000;
       try {
         await fetch('/api/reset', { method: 'POST' });
       } catch (e) {}
     }
+  }
 
-    kemaskiniPaparan();
+  function formatMasa(saat) {
+    const m = Math.floor(saat / 60).toString().padStart(2, '0');
+    const s = (saat % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function bunyiPenggeraKuat() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const masaMula = ctx.currentTime;
+
+      [0, 0.25, 0.5].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, masaMula + offset);
+        gain.gain.setValueAtTime(0.25, masaMula + offset);
+        gain.gain.exponentialRampToValueAtTime(0.01, masaMula + offset + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(masaMula + offset);
+        osc.stop(masaMula + offset + 0.19);
+      });
+    } catch (e) {}
+  }
+
+  function paparAmaran(mesej, ucapanDialog = "", failAudio = "") {
+    const banner = document.getElementById('alertBanner');
+    banner.innerText = mesej;
+    banner.style.display = 'block';
+    bunyiPenggeraKuat();
+
+    if (ucapanDialog) {
+      setTimeout(() => {
+        watakKiriBercakap(ucapanDialog, true, failAudio);
+      }, 750);
+    }
+
+    setTimeout(() => {
+      banner.style.display = 'none';
+    }, 8000);
+  }
+
+  setInterval(() => {
+    const t = kamusTeks[bahasaAktif];
+
+    if (saatMinum > 0) saatMinum--;
+    if (saatMinum <= 0) {
+      paparAmaran(t.alertMinum, t.suaraMinum, `audio/${bahasaAktif}_minum.mp3`);
+      saatMinum = MASA_MINUM;
+    }
+
+    if (saatSenaman > 0) saatSenaman--;
+    if (saatSenaman <= 0) {
+      paparAmaran(t.alertSenaman, t.suaraSenaman, `audio/${bahasaAktif}_senaman.mp3`);
+      saatSenaman = MASA_SENAMAN;
+    }
+
     document.getElementById('paparMinum').innerText = formatMasa(saatMinum);
     document.getElementById('paparSenaman').innerText = formatMasa(saatSenaman);
-    document.getElementById('umur').value = "";
-    document.getElementById('berat').value = "";
-    document.getElementById('tinggi').value = "";
-    document.getElementById('voiceStatus').innerText = "";
-    document.getElementById('aiStatus').style.display = 'none';
-    document.getElementById('previewImg').style.display = 'none';
-    document.getElementById('paparanKeputusan').classList.add('hidden');
-    document.getElementById('borangData').classList.remove('hidden');
+    simpanKeadaan();
+  }, 1000);
 
-    document.getElementById('languageOverlay').style.display = 'flex';
+  async function segerakESP32() {
+    // Sekat serta-merta akses ke ESP32 & Blynk jika pengguna berada di luar Wi-Fi tempatan
+    if (!adalahHosWifiLokal()) {
+      aksesWiFiSama = false;
+      blynkOnline = false;
+      espOnline = false;
+      kemaskiniLencanaStatus();
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/data-esp32');
+      const d = await res.json();
+
+      aksesWiFiSama = Boolean(d.aksesLokal);
+      if (!aksesWiFiSama) {
+        blynkOnline = false;
+        espOnline = false;
+        kemaskiniLencanaStatus();
+        return;
+      }
+
+      blynkOnline = Boolean(d.blynkOnline);
+      espOnline = Boolean(d.masaKemaskini && (Date.now() - d.masaKemaskini < 10000));
+      kemaskiniLencanaStatus();
+
+      if (d.amaran && d.amaran !== amaranTerakhirEsp) {
+        amaranTerakhirEsp = d.amaran;
+        paparAmaran('⚠️ ' + d.amaran, d.amaran);
+      }
+
+      if (Date.now() > kunciTindihHingga && !d.perluSyncKeEsp) {
+        if (Number(d.bmr) > 0) {
+          const airSebelum = airDiambil;
+          bmr = Number(d.bmr) || 0;
+          keperluanKalori = Number(d.keperluan) || 0;
+          kaloriDiambil = Number(d.diambil) || 0;
+          bakiKalori = Number(d.baki) || 0;
+          airDiambil = Math.max(0, Math.min(HAD_AIR_MAKS, Number(d.air) || 0));
+          sudahDikira = true;
+
+          document.getElementById('languageOverlay').style.display = 'none';
+          document.getElementById('borangData').classList.add('hidden');
+          document.getElementById('paparanKeputusan').classList.remove('hidden');
+          kemaskiniPaparan();
+          simpanKeadaan();
+
+          if (airSebelum < HAD_AIR_MAKS && airDiambil >= HAD_AIR_MAKS) {
+            const t = kamusTeks[bahasaAktif];
+            watakKiriBercakap(t.suaraAirPenuh, false, `audio/${bahasaAktif}_air_penuh.mp3`);
+          }
+        }
+      }
+    } catch (e) {
+      aksesWiFiSama = false;
+      blynkOnline = false;
+      espOnline = false;
+      kemaskiniLencanaStatus();
+    }
+  }
+
+  async function hantarSoalanAI() {
+    const inp = document.getElementById('inputSoalanAI');
+    const soalan = inp.value.trim();
+    if (!soalan) return;
+
+    const chatBox = document.getElementById('aiChatBox');
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg-user';
+    userMsg.innerText = soalan;
+    chatBox.appendChild(userMsg);
+
+    inp.value = '';
+
+    const botMsg = document.createElement('div');
+    botMsg.className = 'msg-ai';
+    botMsg.innerText = bahasaAktif === 'bm' ? '⏳ Sedang berfikir...' : '⏳ Thinking...';
+    chatBox.appendChild(botMsg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+      const res = await fetch('/api/tanya-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          soalan,
+          bahasa: bahasaAktif,
+          konteks: {
+            bmr,
+            keperluanKalori,
+            kaloriDiambil,
+            bakiKalori,
+            airDiambil,
+            beratPengguna,
+            tinggiPengguna
+          },
+          sejarah: sejarahChatAI
+        })
+      });
+
+      const data = await res.json();
+      botMsg.innerText = data.jawapan;
+
+      if (data.ok) {
+        sejarahChatAI.push({ role: 'user', text: soalan });
+        sejarahChatAI.push({ role: 'model', text: data.jawapan });
+      }
+    } catch (err) {
+      botMsg.innerText = bahasaAktif === 'bm'
+        ? '⚠️ Gagal menghubungi pelayan AI.'
+        : '⚠️ Failed to reach AI server.';
+    }
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function mulaSuaraSoalanAI() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('btnMicAI');
+    if (!SpeechRec) {
+      alert(kamusTeks[bahasaAktif].voiceUnsupported);
+      return;
+    }
+
+    const rec = new SpeechRec();
+    rec.lang = bahasaAktif === 'bm' ? 'ms-MY' : 'en-US';
+    perlahankanBgm(true);
+    btn.classList.add('listening');
+
+    rec.onresult = (event) => {
+      document.getElementById('inputSoalanAI').value = event.results[0][0].transcript;
+      hantarSoalanAI();
+    };
+    rec.onend = () => {
+      btn.classList.remove('listening');
+      if (!watakSedangBercakap) perlahankanBgm(false);
+    };
+    rec.onerror = () => {
+      btn.classList.remove('listening');
+      if (!watakSedangBercakap) perlahankanBgm(false);
+    };
+    rec.start();
   }
 
   muatKeadaan();
-  semakStatusPelayan();
+  kemaskiniLencanaStatus();
+  if (adalahHosWifiLokal()) {
+    segerakESP32();
+    setInterval(segerakESP32, 2000);
+  }
 </script>
-
 </body>
 </html>
